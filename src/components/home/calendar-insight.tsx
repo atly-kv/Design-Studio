@@ -35,17 +35,15 @@ const onDay = (events: CalendarEvent[], d: Date) =>
 /* A big date beside the schedule of whichever day is picked */
 function BigDate({ d }: { d: Data }) {
   const [picked, setPicked] = React.useState<Date>(d.today)
-  const isToday = sameDay(picked, d.today)
   const items = onDay(d.events, picked)
   return (
     <div className="grid items-start gap-6 md:grid-cols-[auto_1fr]">
-      <div className="flex items-baseline gap-3 md:flex-col md:items-start md:gap-0">
-        <span className="font-mono text-7xl leading-none font-semibold tracking-tight tabular-nums">
+      <div className="flex items-baseline gap-3 md:h-28 md:w-48 md:flex-col md:items-start md:gap-0">
+        <span className="font-mono text-7xl leading-none min-w-[2ch] font-semibold tracking-tight tabular-nums">
           {picked.getDate()}
         </span>
-        <span className="text-lg text-muted-foreground">
+        <span className="whitespace-nowrap text-lg text-muted-foreground">
           {dow(picked, "long")}, {picked.toLocaleDateString(undefined, { month: "short" })}
-          {isToday ? " · today" : ""}
         </span>
       </div>
       <div className="flex flex-col gap-3">
