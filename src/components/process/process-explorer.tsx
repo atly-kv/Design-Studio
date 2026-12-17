@@ -6,12 +6,13 @@ import { ArrowRightIcon, CheckIcon, ClockIcon, UsersIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { PlatformIcon } from "@/components/brand-icons"
 import { phaseDetails, processPhases } from "@/data/process"
-import { skills } from "@/data/skills"
+import { useSkills } from "@/lib/data"
 import { cn } from "@/lib/utils"
 
 /** Three phases as tabs; the selected phase shows its steps beside a facts panel. */
 export function ProcessExplorer() {
   const [active, setActive] = React.useState(0)
+  const { skills } = useSkills()
   const phase = processPhases[active]!
   const detail = phaseDetails[phase.id]
   const phaseSkills = skills.filter((k) => k.phase === phase.title).slice(0, 4)

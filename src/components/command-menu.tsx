@@ -31,7 +31,8 @@ import { MemberAvatar, personName } from "@/components/member-avatar"
 import { navItems } from "@/lib/nav"
 import { team } from "@/data/team"
 import { sessionsByDateDesc, formatSessionDate } from "@/data/sessions"
-import { skills, platforms } from "@/data/skills"
+import { platforms } from "@/data/skills"
+import { useSkills } from "@/lib/data"
 import { productDesignDocs, tools } from "@/data/resources"
 import { slackChannels } from "@/data/studio"
 
@@ -46,6 +47,7 @@ function filterItems(value: string, search: string) {
 export function CommandMenu() {
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
+  const { skills } = useSkills()
   const { setTheme, resolvedTheme } = useTheme()
 
   React.useEffect(() => {

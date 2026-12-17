@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { SearchIcon } from "lucide-react"
+import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { SkillDialog } from "@/components/skills/skill-dialog"
+import { useMe, useSkills } from "@/lib/data"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Tile } from "@/components/tile"
@@ -12,8 +16,8 @@ import { cn } from "@/lib/utils"
 import {
   platforms,
   skillPhases,
-  skills,
   type SkillPhase,
+  type StudioSkill,
   type SkillPlatform,
 } from "@/data/skills"
 
@@ -49,6 +53,18 @@ export function SkillsLibrary() {
   const [platform, setPlatform] = useState<SkillPlatform | "all">("all")
   const [phase, setPhase] = useState<SkillPhase | "all">(initialPhase ?? "all")
   const [q, setQ] = useState("")
+  const { skills, mutate } = useSkills()
+  const { me } = useMe()
+  const isAdmin = Boolean(me?.isAdmin)
+  const [dialog, setDialog] = useState<{ open: boolean; skill: StudioSkill | null }>({ open: false, skill: null })
+
+  async function remove(s: StudioSkill) {
+    if (!window.confirm(`Remove "${s.name}"? This can’t be undone.`)) return
+    const res = await fetch(`/api/skills/${s.id}`, { method: "DELETE" })
+    if (!res.ok) return toast.error("Couldn’t remove that.")
+    toast.success("Skill removed")
+    mutate()
+  }
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -59,7 +75,7 @@ export function SkillsLibrary() {
         (!needle ||
           `${s.name} ${s.summary} ${s.designUse}`.toLowerCase().includes(needle))
     )
-  }, [platform, phase, q])
+  }, [skills, platform, phase, q])
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,6 +105,13 @@ export function SkillsLibrary() {
             </Chip>
           ))}
         </div>
+        <div className="flex w-full items-center gap-2 md:w-auto">
+        {isAdmin ? (
+          <Button onClick={() => setDialog({ open: true, skill: null })}>
+            <PlusIcon data-icon="inline-start" />
+            Add skill
+          </Button>
+        ) : null}
         <div className="relative w-full md:w-64">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -97,6 +120,7 @@ export function SkillsLibrary() {
             placeholder="Search skills"
             className="h-9 rounded-full pl-9"
           />
+        </div>
         </div>
       </div>
 
@@ -117,7 +141,27 @@ export function SkillsLibrary() {
                     {platforms[s.platform].label}
                   </span>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex items-center gap-1.5">
+                  {isAdmin ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${s.name}`}
+                        onClick={() => setDialog({ open: true, skill: s })}
+                        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <PencilIcon className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${s.name}`}
+                        onClick={() => remove(s)}
+                        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </button>
+                    </>
+                  ) : null}
                   <Badge variant="secondary" className="font-normal">
                     {s.kind}
                   </Badge>
@@ -150,6 +194,13 @@ export function SkillsLibrary() {
           ))}
         </div>
       )}
+
+      <SkillDialog
+        open={dialog.open}
+        onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))}
+        editing={dialog.skill}
+        onSaved={() => mutate()}
+      />
     </div>
   )
 }

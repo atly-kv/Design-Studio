@@ -214,21 +214,24 @@ export function PasswordRow({ id }: { id: string }) {
   )
 }
 
-function CredentialDialog({
+export function CredentialDialog({
   open,
   onOpenChange,
   editing,
   onSaved,
+  course,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   editing: Item | null
   onSaved: () => void
+  /** Wording and defaults for a course login instead of a software one. */
+  course?: boolean
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        {open ? <CredentialForm editing={editing} onSaved={onSaved} onClose={() => onOpenChange(false)} /> : null}
+        {open ? <CredentialForm editing={editing} onSaved={onSaved} onClose={() => onOpenChange(false)} course={course} /> : null}
       </DialogContent>
     </Dialog>
   )
@@ -238,10 +241,12 @@ function CredentialForm({
   editing,
   onSaved,
   onClose,
+  course,
 }: {
   editing: Item | null
   onSaved: () => void
   onClose: () => void
+  course?: boolean
 }) {
   const [draft, setDraft] = React.useState<Draft>(
     editing
@@ -254,7 +259,9 @@ function CredentialForm({
           plan: editing.plan ?? "",
           notes: editing.notes ?? "",
         }
-      : empty
+      : course
+        ? { ...empty, category: "Courses · ", url: "udemy.com" }
+        : empty
   )
   const [saving, setSaving] = React.useState(false)
   const set = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -274,7 +281,7 @@ function CredentialForm({
       const { error } = (await res.json().catch(() => ({}))) as { error?: string }
       return toast.error(error ?? "Couldn’t save that.")
     }
-    toast.success(editing ? "Login updated" : "Login added")
+    toast.success(editing ? (course ? "Course updated" : "Login updated") : course ? "Course added" : "Login added")
     onSaved()
     onClose()
   }
@@ -282,14 +289,14 @@ function CredentialForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{editing ? `Edit ${editing.name}` : "Add a software login"}</DialogTitle>
+        <DialogTitle>{editing ? `Edit ${editing.name}` : course ? "Add a course" : "Add a software login"}</DialogTitle>
         <DialogDescription>The password is encrypted before it’s stored.</DialogDescription>
       </DialogHeader>
       <form id="cred-form" onSubmit={submit}>
         <FieldGroup className="gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="c-name">Software</FieldLabel>
+              <FieldLabel htmlFor="c-name">{course ? "Course" : "Software"}</FieldLabel>
               <Input id="c-name" value={draft.name} onChange={set("name")} placeholder="Figma" />
             </Field>
             <Field>
@@ -317,7 +324,7 @@ function CredentialForm({
             </Field>
             <Field>
               <FieldLabel htmlFor="c-cat">Category</FieldLabel>
-              <Input id="c-cat" value={draft.category} onChange={set("category")} placeholder="Design, AI, Motion…" />
+              <Input id="c-cat" value={draft.category} onChange={set("category")} placeholder={course ? "Courses · UX" : "Design, AI, Motion…"} />
             </Field>
           </div>
           <Field>

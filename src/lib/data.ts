@@ -330,3 +330,12 @@ export function useBlog() {
 
   return { posts: data, isLoading, submit, edit, review, remove }
 }
+
+/* ---------- Skills (admins edit them) ---------- */
+
+import { skills as staticSkills, type StudioSkill } from "@/data/skills"
+
+export function useSkills() {
+  const { data, mutate } = useSWR<StudioSkill[]>("/api/skills", { fallbackData: staticSkills })
+  return { skills: data ?? staticSkills, mutate }
+}

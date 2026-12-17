@@ -56,7 +56,7 @@ export async function toPost(row: Row, viewer: Me): Promise<BlogPostItem> {
     publishedAt: row.publishedAt ? row.publishedAt.getTime() : null,
     isMine,
     canReview: viewer.isReviewer && !isMine && status === "pending",
-    canEdit: isMine && status !== "published",
+    canEdit: viewer.isAdmin || (isMine && status !== "published"),
     canDelete: viewer.isAdmin || isMine,
   }
 }

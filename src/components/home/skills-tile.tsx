@@ -1,8 +1,11 @@
+"use client"
+
 import Link from "next/link"
 import { ArrowRightIcon, SparklesIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tile, TileHeader } from "@/components/tile"
-import { platforms, skills } from "@/data/skills"
+import { platforms } from "@/data/skills"
+import { useSkills } from "@/lib/data"
 import { PlatformIcon } from "@/components/brand-icons"
 
 const featured = [
@@ -13,9 +16,11 @@ const featured = [
 ]
 
 export function SkillsTile({ index, className }: { index?: number; className?: string }) {
-  const picks = featured
+  const { skills } = useSkills()
+  const featuredPicks = featured
     .map((id) => skills.find((s) => s.id === id))
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
+  const picks = featuredPicks.length ? featuredPicks : skills.slice(0, 4)
   return (
     <Tile index={index} className={className}>
       <TileHeader

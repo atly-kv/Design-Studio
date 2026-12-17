@@ -2,14 +2,17 @@
 
 import * as React from "react"
 import useSWR from "swr"
-import { GraduationCapIcon, KeyRoundIcon, SearchIcon } from "lucide-react"
+import { GraduationCapIcon, KeyRoundIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { useMe } from "@/lib/data"
 import { Input } from "@/components/ui/input"
-import { CopyChip, PasswordRow } from "@/components/credentials/credentials-vault"
+import { CopyChip, CredentialDialog, PasswordRow } from "@/components/credentials/credentials-vault"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { courseGroups } from "@/data/courses"
 
-type Cred = { id: string; name: string; category: string | null; username: string | null; hasPassword: boolean }
+type Cred = { id: string; name: string; category: string | null; url: string | null; username: string | null; plan: string | null; notes: string | null; hasPassword: boolean }
 
 const fetcher = async (url: string) => {
   const res = await fetch(url)
@@ -37,7 +40,18 @@ type Course = { key: string; title: string; cred?: Cred }
 type Group = { id: string; label: string; courses: Course[] }
 
 export function CourseLibrary() {
-  const { data } = useSWR("/api/credentials", fetcher)
+  const { data, mutate } = useSWR("/api/credentials", fetcher)
+  const { me } = useMe()
+  const isAdmin = Boolean(me?.isAdmin)
+  const [form, setForm] = React.useState<{ open: boolean; cred: Cred | null }>({ open: false, cred: null })
+
+  async function remove(c: Course) {
+    if (!c.cred || !window.confirm(`Remove "${c.title}"? This can’t be undone.`)) return
+    const res = await fetch(`/api/credentials/${c.cred.id}`, { method: "DELETE" })
+    if (!res.ok) return toast.error("Couldn’t remove that.")
+    toast.success("Course removed")
+    mutate()
+  }
   const [q, setQ] = React.useState("")
   const [group, setGroup] = React.useState("all")
   const [open, setOpen] = React.useState<Course | null>(null)
@@ -92,7 +106,15 @@ export function CourseLibrary() {
             </button>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">{total} courses</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-muted-foreground">{total} courses</p>
+          {isAdmin ? (
+            <Button size="sm" variant="outline" onClick={() => setForm({ open: true, cred: null })}>
+              <PlusIcon data-icon="inline-start" />
+              Add course
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {groups.map((g) => (
@@ -108,6 +130,26 @@ export function CourseLibrary() {
                     <GraduationCapIcon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1 pt-1 leading-snug">{c.title}</span>
+                  {isAdmin && c.cred ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${c.title}`}
+                        onClick={() => setForm({ open: true, cred: c.cred! })}
+                        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <PencilIcon className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${c.title}`}
+                        onClick={() => remove(c)}
+                        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </button>
+                    </>
+                  ) : null}
                   {c.cred ? (
                     <button
                       type="button"
@@ -149,6 +191,13 @@ export function CourseLibrary() {
           ) : null}
         </DialogContent>
       </Dialog>
+      <CredentialDialog
+        course
+        open={form.open}
+        onOpenChange={(o) => setForm((f) => ({ ...f, open: o }))}
+        editing={form.cred}
+        onSaved={() => mutate()}
+      />
       {total === 0 ? <p className="py-10 text-center text-muted-foreground">No courses match that search.</p> : null}
     </div>
   )

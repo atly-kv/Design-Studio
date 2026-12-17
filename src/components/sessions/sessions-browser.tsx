@@ -124,7 +124,7 @@ function SessionRow({ session, index }: { session: Session; index: number }) {
             <Button asChild variant="secondary">
               <a href={session.recording} target="_blank" rel="noreferrer">
                 <PlayCircleIcon data-icon="inline-start" />
-                Recording
+                View recording
               </a>
             </Button>
           ) : (

@@ -229,3 +229,25 @@ export const credential = sqliteTable(
   },
   (t) => [index("credential_name_idx").on(t.name)]
 )
+
+/* -------------------------------------------------------------------------- */
+/*  Studio skills (seeded from src/data/skills.ts, then edited by admins)      */
+/* -------------------------------------------------------------------------- */
+
+export const skill = sqliteTable(
+  "skill",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    platform: text("platform").notNull(),
+    kind: text("kind").notNull(),
+    phase: text("phase").notNull(),
+    summary: text("summary").notNull(),
+    designUse: text("design_use").notNull(),
+    starter: text("starter").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at"),
+    updatedAt: timestamp("updated_at").$onUpdate(() => new Date()),
+  },
+  (t) => [index("skill_position_idx").on(t.position)]
+)
