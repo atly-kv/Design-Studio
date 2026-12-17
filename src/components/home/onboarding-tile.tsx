@@ -51,7 +51,7 @@ export function OnboardingTile({ index, className }: { index?: number; className
           </div>
           <Progress value={pct} className="h-1.5" />
           {next ? (
-            <div className="rounded-xl bg-muted/60 p-3">
+            <div className="flex flex-1 flex-col justify-center rounded-xl bg-muted/60 p-3">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 Next up
               </p>
