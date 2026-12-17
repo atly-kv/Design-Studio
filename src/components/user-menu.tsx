@@ -10,6 +10,7 @@ import {
   IdCardIcon,
   LinkIcon,
   LogOutIcon,
+  EyeIcon,
   ShieldCheckIcon,
   UserRoundIcon,
 } from "lucide-react"
@@ -42,7 +43,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { AccountAvatar, MemberAvatar } from "@/components/member-avatar"
 import { disciplines, team } from "@/data/team"
 import { authClient } from "@/lib/auth-client"
-import { useMe } from "@/lib/data"
+import { setViewAsMember, useMe } from "@/lib/data"
 
 function LinkProfileDialog({
   open,
@@ -107,7 +108,7 @@ function LinkProfileDialog({
 }
 
 export function UserMenu() {
-  const { me, member } = useMe()
+  const { me, member, realAdmin, viewAsMember } = useMe()
   const { isMobile, state, setOpenMobile } = useSidebar()
   const [linking, setLinking] = React.useState(false)
   const router = useRouter()
@@ -178,10 +179,10 @@ export function UserMenu() {
                 <span className="truncate text-xs text-muted-foreground">{me.email}</span>
               </span>
             </DropdownMenuLabel>
-            {me.isAdmin ? (
+            {realAdmin ? (
               <div className="flex items-center gap-1.5 px-2 pb-2 text-xs text-muted-foreground">
                 <ShieldCheckIcon className="size-3.5 text-primary" />
-                Studio admin: you can remove any prompt or idea
+                {viewAsMember ? "Studio admin, previewing as a member" : "Studio admin"}
               </div>
             ) : null}
             <DropdownMenuSeparator />
@@ -194,10 +195,19 @@ export function UserMenu() {
                   </Link>
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem onSelect={() => setLinking(true)}>
-                {member ? <UserRoundIcon /> : <LinkIcon />}
-                {member ? "Change linked profile" : "Link your team profile"}
-              </DropdownMenuItem>
+              {!member || realAdmin ? (
+                <DropdownMenuItem onSelect={() => setLinking(true)}>
+                  {member ? <UserRoundIcon /> : <LinkIcon />}
+                  {member ? "Change linked profile" : "Link your team profile"}
+                </DropdownMenuItem>
+              ) : null}
+              {realAdmin ? (
+                <DropdownMenuItem onSelect={() => setViewAsMember(!viewAsMember)}>
+                  <EyeIcon />
+                  <span className="flex-1">View as member</span>
+                  {viewAsMember ? <CheckIcon className="size-4 text-primary" /> : null}
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={signOut}>

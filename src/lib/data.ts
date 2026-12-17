@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import useSWR from "swr"
 import { toast } from "sonner"
 import { getMember, type TeamMember } from "@/data/team"
@@ -21,8 +22,39 @@ function reportError(error: unknown) {
 
 /* ---------- Signed-in person ---------- */
 
+const VIEW_AS_KEY = "kv-view-as-member"
+const viewAsListeners = new Set<() => void>()
+
+function subscribeViewAs(cb: () => void) {
+  viewAsListeners.add(cb)
+  window.addEventListener("storage", cb)
+  return () => {
+    viewAsListeners.delete(cb)
+    window.removeEventListener("storage", cb)
+  }
+}
+
+export function setViewAsMember(on: boolean) {
+  if (on) window.localStorage.setItem(VIEW_AS_KEY, "1")
+  else window.localStorage.removeItem(VIEW_AS_KEY)
+  viewAsListeners.forEach((cb) => cb())
+}
+
+/** Admins can preview the portal exactly as an ordinary member sees it. */
+export function useViewAsMember() {
+  return React.useSyncExternalStore(
+    subscribeViewAs,
+    () => window.localStorage.getItem(VIEW_AS_KEY) === "1",
+    () => false
+  )
+}
+
 export function useMe() {
-  const { data, isLoading, mutate } = useSWR<Me>("/api/me")
+  const { data: raw, isLoading, mutate } = useSWR<Me>("/api/me")
+  const viewAsMember = useViewAsMember()
+  // Preview only: the server still checks the real role on every request.
+  const data = raw && raw.isAdmin && viewAsMember ? { ...raw, isAdmin: false } : raw
+  const realAdmin = Boolean(raw?.isAdmin)
   const member: TeamMember | undefined = data?.memberId ? getMember(data.memberId) : undefined
 
   async function linkMember(memberId: string | null) {
@@ -40,7 +72,7 @@ export function useMe() {
     }
   }
 
-  return { me: data, member, isLoading, linkMember }
+  return { me: data, member, isLoading, linkMember, realAdmin, viewAsMember }
 }
 
 /* ---------- Onboarding checklist (personal) ---------- */
