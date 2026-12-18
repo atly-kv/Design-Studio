@@ -17,12 +17,12 @@ export function PageShell({
 export function PageHeader({
   eyebrow,
   title,
-  description,
   actions,
   className,
 }: {
   eyebrow?: string
   title: React.ReactNode
+  /** Accepted for compatibility but no longer shown: headings stand alone. */
   description?: React.ReactNode
   actions?: React.ReactNode
   className?: string
@@ -44,11 +44,6 @@ export function PageHeader({
         <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
           {title}
         </h1>
-        {description ? (
-          <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-pretty text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -57,12 +52,12 @@ export function PageHeader({
 
 export function SectionHeading({
   title,
-  description,
   action,
   id,
   className,
 }: {
   title: React.ReactNode
+  /** Accepted for compatibility but no longer shown: headings stand alone. */
   description?: React.ReactNode
   action?: React.ReactNode
   id?: string
@@ -78,11 +73,6 @@ export function SectionHeading({
     >
       <div>
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        {description ? (
-          <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
       </div>
       {action}
     </div>

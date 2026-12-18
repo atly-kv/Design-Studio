@@ -12,6 +12,10 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PageShell, SectionHeading } from "@/components/page-header"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { TeamBody } from "@/components/about/team-body"
+import { CultureBody } from "@/components/about/culture-body"
+import { HowWeWork } from "@/components/work/how-we-work"
 import { Tile } from "@/components/tile"
 import { MemberAvatar } from "@/components/member-avatar"
 import { disciplineSwatch } from "@/components/discipline-badge"
@@ -44,6 +48,14 @@ export default function AboutPage() {
 
   return (
     <PageShell>
+      <Tabs defaultValue="studio" className="gap-8">
+        <TabsList>
+          <TabsTrigger value="studio">The studio</TabsTrigger>
+          <TabsTrigger value="team">Team</TabsTrigger>
+          <TabsTrigger value="culture">Culture</TabsTrigger>
+          <TabsTrigger value="how">How we work</TabsTrigger>
+        </TabsList>
+        <TabsContent value="studio">
       {/* Hero */}
       <section className="reveal grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-7">
@@ -55,7 +67,6 @@ export default function AboutPage() {
             {team.length} designers, one studio.{" "}
             <span className="text-primary">Products people actually enjoy using.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{studio.greeting}</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 lg:col-span-5">
           {team.map((m, i) => (
@@ -250,6 +261,17 @@ export default function AboutPage() {
           </Button>
         </div>
       </section>
+        </TabsContent>
+        <TabsContent value="team">
+          <TeamBody />
+        </TabsContent>
+        <TabsContent value="culture">
+          <CultureBody />
+        </TabsContent>
+        <TabsContent value="how">
+          <HowWeWork />
+        </TabsContent>
+      </Tabs>
     </PageShell>
   )
 }

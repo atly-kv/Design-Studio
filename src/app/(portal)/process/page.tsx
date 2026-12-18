@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRightIcon, CheckIcon, MessagesSquareIcon, RepeatIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, MessagesSquareIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader, PageShell, SectionHeading } from "@/components/page-header"
 import { Tile } from "@/components/tile"
@@ -41,10 +41,6 @@ export default function ProcessPage() {
         description="A three-phase, iterative process that keeps every decision grounded in user research and validated through testing, without losing our minds (or files)."
       />
 
-      <p className="-mt-4 mb-6 flex items-center gap-2 text-sm text-muted-foreground">
-        <RepeatIcon className="size-4" />
-        It’s a loop, not a line. What we learn in Validate feeds the next Ideate.
-      </p>
 
       <section>
         <SectionHeading

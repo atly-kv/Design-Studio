@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRightIcon, PartyPopperIcon, RotateCcwIcon } from "lucide-react"
+import { ArrowUpRightIcon, CheckIcon, PartyPopperIcon, RotateCcwIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -16,6 +16,7 @@ export function OnboardingChecklist() {
   const total = onboardingItemIds.length
   const count = done?.length ?? 0
   const pct = Math.round((count / total) * 100)
+  const nextId = onboardingItemIds.find((id) => !done?.includes(id))
 
   const toggle = async (id: string, checked: boolean) => {
     const finishing = checked && !done?.includes(id) && count + 1 === total
@@ -63,9 +64,25 @@ export function OnboardingChecklist() {
           return (
             <section key={group.id} className="p-5 sm:p-6">
               <div className="mb-3 flex items-baseline justify-between gap-3">
-                <div>
+                <div className="flex items-start gap-3">
+                  <span
+                    className={cn(
+                      "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
+                      groupDone === group.items.length
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {groupDone === group.items.length ? (
+                      <CheckIcon className="size-3.5" />
+                    ) : (
+                      onboardingChecklist.indexOf(group) + 1
+                    )}
+                  </span>
+                  <div>
                   <h3 className="font-semibold">{group.title}</h3>
                   <p className="text-sm text-muted-foreground">{group.description}</p>
+                  </div>
                 </div>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {groupDone}/{group.items.length}
@@ -80,7 +97,8 @@ export function OnboardingChecklist() {
                       key={item.id}
                       className={cn(
                         "group flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60",
-                        checked && "opacity-70"
+                        checked && "opacity-70",
+                        item.id === nextId && "bg-accent/60 ring-1 ring-primary/25"
                       )}
                     >
                       <Checkbox
@@ -100,6 +118,11 @@ export function OnboardingChecklist() {
                         >
                           {item.title}
                         </label>
+                        {item.id === nextId ? (
+                          <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[10px] font-medium text-primary-foreground">
+                            Next up
+                          </span>
+                        ) : null}
                         {item.detail ? (
                           <p className="mt-0.5 text-sm text-muted-foreground">{item.detail}</p>
                         ) : null}

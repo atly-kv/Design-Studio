@@ -2,17 +2,16 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   CompassIcon,
+  BriefcaseIcon,
   GraduationCapIcon,
   KeyRoundIcon,
   HouseIcon,
   LayersIcon,
   NotebookPenIcon,
   type LucideIcon,
-  PartyPopperIcon,
   PresentationIcon,
   RocketIcon,
   SparklesIcon,
-  UsersIcon,
 } from "lucide-react"
 
 export type NavItem = {
@@ -20,6 +19,7 @@ export type NavItem = {
   href: string
   icon: LucideIcon
   description: string
+  children?: { title: string; href: string }[]
 }
 
 export type NavGroup = { label: string; items: NavItem[] }
@@ -47,16 +47,10 @@ export const navGroups: NavGroup[] = [
         description: "Mission, approach and priorities",
       },
       {
-        title: "Team",
-        href: "/team",
-        icon: UsersIcon,
-        description: "The crew, and who to ask for what",
-      },
-      {
-        title: "Culture",
-        href: "/culture",
-        icon: PartyPopperIcon,
-        description: "Rituals, trips and team lunches",
+        title: "Projects",
+        href: "/projects",
+        icon: BriefcaseIcon,
+        description: "Projects, teams and where the files live",
       },
     ],
   },
@@ -68,6 +62,10 @@ export const navGroups: NavGroup[] = [
         href: "/onboarding",
         icon: RocketIcon,
         description: "Welcome to KV Design Studio",
+        children: [
+          { title: "Welcome", href: "/onboarding" },
+          { title: "Checklist", href: "/onboarding/checklist" },
+        ],
       },
       {
         title: "Design Process",

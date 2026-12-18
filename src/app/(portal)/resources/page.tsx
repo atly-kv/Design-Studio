@@ -37,7 +37,71 @@ export default function ResourcesPage() {
         description="Because great design doesn’t start with tools. Docs, contacts, tools and channels the studio relies on every day."
       />
 
-      <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
+      <section>
+        <SectionHeading
+          title="Tools we use"
+          description="The studio’s creative arsenal. Most were covered in an up-skilling session — look for the link."
+          action={
+            <Link href="/sessions" className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline">
+              All sessions <ArrowRightIcon className="size-3.5" />
+            </Link>
+          }
+        />
+        <div className="flex flex-col gap-10">
+          {toolCategories.map((cat) => {
+            const list = tools.filter((t) => t.category === cat)
+            if (!list.length) return null
+            return (
+              <div key={cat}>
+                <h3 className="mb-3 flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                  {cat}
+                  <span className="h-px flex-1 bg-border" />
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {list.map((t, i) => (
+                    <div
+                      key={t.name}
+                      className="reveal group relative flex flex-col gap-2 rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40"
+                      style={{ "--i": i } as React.CSSProperties}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <ToolLogo name={t.name} />
+                        <ArrowUpRightIcon className="size-4 shrink-0 self-start text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                      <div>
+                        <a
+                          href={t.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                        >
+                          {t.name}
+                        </a>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{t.description}</p>
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
+                        <span className="truncate font-mono">{hostOf(t.href)}</span>
+                        {t.session ? (
+                          <Link
+                            href={`/sessions#${t.session}`}
+                            className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border bg-background px-2 py-0.5 hover:border-primary/40 hover:text-foreground"
+                            title={sessionTitle[t.session]}
+                          >
+                            <PresentationIcon className="size-3" />
+                            Session
+                          </Link>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <div className="mt-14 grid gap-4 lg:grid-cols-12 lg:gap-5">
         <Tile index={1} className="lg:col-span-7">
           <div className="mb-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <FileTextIcon className="size-4" />
@@ -122,70 +186,6 @@ export default function ResourcesPage() {
           </Tile>
         </div>
       </div>
-
-      <section className="mt-14">
-        <SectionHeading
-          title="Tools we use"
-          description="The studio’s creative arsenal. Most were covered in an up-skilling session — look for the link."
-          action={
-            <Link href="/sessions" className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline">
-              All sessions <ArrowRightIcon className="size-3.5" />
-            </Link>
-          }
-        />
-        <div className="flex flex-col gap-10">
-          {toolCategories.map((cat) => {
-            const list = tools.filter((t) => t.category === cat)
-            if (!list.length) return null
-            return (
-              <div key={cat}>
-                <h3 className="mb-3 flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                  {cat}
-                  <span className="h-px flex-1 bg-border" />
-                </h3>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  {list.map((t, i) => (
-                    <div
-                      key={t.name}
-                      className="reveal group relative flex flex-col gap-2 rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40"
-                      style={{ "--i": i } as React.CSSProperties}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <ToolLogo name={t.name} />
-                        <ArrowUpRightIcon className="size-4 shrink-0 self-start text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-                      <div>
-                        <a
-                          href={t.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
-                        >
-                          {t.name}
-                        </a>
-                      </div>
-                      <p className="text-sm text-muted-foreground">{t.description}</p>
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
-                        <span className="truncate font-mono">{hostOf(t.href)}</span>
-                        {t.session ? (
-                          <Link
-                            href={`/sessions#${t.session}`}
-                            className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border bg-background px-2 py-0.5 hover:border-primary/40 hover:text-foreground"
-                            title={sessionTitle[t.session]}
-                          >
-                            <PresentationIcon className="size-3" />
-                            Session
-                          </Link>
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
     </PageShell>
   )
 }

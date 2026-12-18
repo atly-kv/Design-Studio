@@ -1,7 +1,9 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { ChevronRightIcon } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -10,9 +12,13 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
@@ -22,13 +28,13 @@ import { navGroups } from "@/lib/nav"
 import { useOnboarding } from "@/lib/data"
 import { onboardingItemIds } from "@/data/onboarding"
 
-function OnboardingBadge() {
+function OnboardingBadge({ className }: { className?: string }) {
   const { done } = useOnboarding()
   if (!done) return null
   const count = done.length
   if (count >= onboardingItemIds.length) return null
   return (
-    <SidebarMenuBadge className="font-mono text-[10px] text-muted-foreground tabular-nums">
+    <SidebarMenuBadge className={`${className ?? ""} font-mono text-[10px] text-muted-foreground tabular-nums`}>
       {count}/{onboardingItemIds.length}
     </SidebarMenuBadge>
   )
@@ -37,6 +43,7 @@ function OnboardingBadge() {
 export function AppSidebar() {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
+  const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>({})
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -83,7 +90,29 @@ export function AppSidebar() {
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
-                    {item.href === "/onboarding" ? <OnboardingBadge /> : null}
+                    {item.href === "/onboarding" ? <OnboardingBadge className={item.children ? "right-7" : undefined} /> : null}
+                    {item.children ? (
+                      <SidebarMenuAction
+                        aria-label={`${collapsed[item.href] ? "Expand" : "Collapse"} ${item.title}`}
+                        aria-expanded={!collapsed[item.href]}
+                        onClick={() => setCollapsed((c) => ({ ...c, [item.href]: !c[item.href] }))}
+                      >
+                        <ChevronRightIcon className={collapsed[item.href] ? "" : "rotate-90"} />
+                      </SidebarMenuAction>
+                    ) : null}
+                    {item.children && active && !collapsed[item.href] ? (
+                      <SidebarMenuSub>
+                        {item.children.map((c) => (
+                          <SidebarMenuSubItem key={c.href}>
+                            <SidebarMenuSubButton asChild isActive={pathname === c.href}>
+                              <Link href={c.href} onClick={() => setOpenMobile(false)}>
+                                <span>{c.title}</span>
+                              </Link>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    ) : null}
                   </SidebarMenuItem>
                 )
               })}
